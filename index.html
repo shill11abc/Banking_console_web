@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Console App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background-color: #f9fafb;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            background-color: #2563eb;
+            padding: 12px;
+            border-radius: 8px;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .balance-card {
+            text-align: left;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 48px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-weight: 500;
+            border: 1px solid;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background-color: #f0fdf4;
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+
+        .message.error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .message.info {
+            background-color: #eff6ff;
+            color: #1e40af;
+            border-color: #bfdbfe;
+        }
+
+        .operations h2 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.15s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-deposit {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .btn-deposit:hover {
+            background-color: #15803d;
+        }
+
+        .btn-withdraw {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .btn-withdraw:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-balance {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-balance:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-exit {
+            background-color: #4b5563;
+            color: white;
+        }
+
+        .btn-exit:hover {
+            background-color: #374151;
+        }
+
+        .transactions h2 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+
+        .no-transactions {
+            text-align: center;
+            color: #6b7280;
+            padding: 32px;
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .transaction-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .transaction-icon {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .transaction-icon.deposit {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #16a34a;
+        }
+
+        .transaction-icon.withdraw {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .transaction-details .type {
+            font-weight: 600;
+            color: #111827;
+            text-transform: capitalize;
+            margin-bottom: 4px;
+        }
+
+        .transaction-details .timestamp {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .transaction-right {
+            text-align: right;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .transaction-amount.deposit {
+            color: #16a34a;
+        }
+
+        .transaction-amount.withdraw {
+            color: #dc2626;
+        }
+
+        .transaction-balance {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .balance-amount {
+                font-size: 36px;
+            }
+
+            .header-text h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="card">
+            <div class="header">
+                <div class="header-icon">$</div>
+                <div class="header-text">
+                    <h1>Banking Console</h1>
+                    <p>Manage your account</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Balance Display -->
+        <div class="card balance-card">
+            <div class="balance-label">Current Balance</div>
+            <div class="balance-amount" id="balanceDisplay">$1000.00</div>
+        </div>
+
+        <!-- Message Display -->
+        <div class="message" id="messageBox">
+            <p id="messageText"></p>
+        </div>
+
+        <!-- Operations Panel -->
+        <div class="card operations">
+            <h2>Operations</h2>
+            <div class="input-group">
+                <label for="amountInput">Enter Amount</label>
+                <input type="number" id="amountInput" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <div class="button-grid">
+                <button class="btn btn-deposit" onclick="handleDeposit()">
+                    ↓ Deposit
+                </button>
+                <button class="btn btn-withdraw" onclick="handleWithdraw()">
+                    ↑ Withdraw
+                </button>
+                <button class="btn btn-balance" onclick="handleCheckBalance()">
+                    👁 Check Balance
+                </button>
+                <button class="btn btn-exit" onclick="handleExit()">
+                    ⎋ Exit
+                </button>
+            </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card transactions">
+            <h2>Transaction History</h2>
+            <div id="transactionContainer">
+                <div class="no-transactions">No transactions yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables
+        let balance = 1000;
+        let transactions = [];
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            document.getElementById('balanceDisplay').textContent = '$' + balance.toFixed(2);
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            const messageText = document.getElementById('messageText');
+            
+            messageText.textContent = text;
+            messageBox.className = 'message show ' + type;
+            
+            setTimeout(() => {
+                messageBox.className = 'message';
+            }, 3000);
+        }
+
+        // Handle Deposit
+        function handleDeposit() {
+            const amountInput = document.getElementById('amountInput');
+            const depositAmount = parseFloat(amountInput.value);
+            
+            if (!amountInput.value || isNaN(depositAmount)) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            if (depositAmount <= 0) {
+                showMessage('Deposit amount must be greater than zero', 'error');
+                return;
+            }
+
+            // Update balance
+            balance += depositAmount;
+            updateBalanceDisplay();
+            
+            // Add transaction
+            const transaction = {
+                id: Date.now(),
+                type: 'deposit',
+                amount: depositAmount,
+                balance: balance,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            transactions.unshift(transaction);
+            updateTransactionHistory();
+            
+            // Clear input and show message
+            amountInput.value = '';
+            showMessage('Successfully deposited $' + depositAmount.toFixed(2), 'success');
+        }
+
+        // Handle Withdraw
+        function handleWithdraw() {
+            const amountInput = document.getElementById('amountInput');
+            const withdrawAmount = parseFloat(amountInput.value);
+            
+            if (!amountInput.value || isNaN(withdrawAmount)) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            if (withdrawAmount <= 0) {
+                showMessage('Withdrawal amount must be greater than zero', 'error');
+                return;
+            }
+            
+            if (withdrawAmount > balance) {
+                showMessage('Insufficient funds!', 'error');
+                return;
+            }
+
+            // Update balance
+            balance -= withdrawAmount;
+            updateBalanceDisplay();
+            
+            // Add transaction
+            const transaction = {
+                id: Date.now(),
+                type: 'withdraw',
+                amount: withdrawAmount,
+                balance: balance,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            transactions.unshift(transaction);
+            updateTransactionHistory();
+            
+            // Clear input and show message
+            amountInput.value = '';
+            showMessage('Successfully withdrew $' + withdrawAmount.toFixed(2), 'success');
+        }
+
+        // Handle Check Balance
+        function handleCheckBalance() {
+            showMessage('Your current balance is $' + balance.toFixed(2), 'info');
+        }
+
+        // Handle Exit
+        function handleExit() {
+            if (confirm('Are you sure you want to exit the banking console?')) {
+                showMessage('Thank you for using our banking service!', 'info');
+                setTimeout(() => {
+                    balance = 1000;
+                    transactions = [];
+                    updateBalanceDisplay();
+                    updateTransactionHistory();
+                    document.getElementById('amountInput').value = '';
+                }, 2000);
+            }
+        }
+
+        // Update Transaction History
+        function updateTransactionHistory() {
+            const container = document.getElementById('transactionContainer');
+            
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="no-transactions">No transactions yet</div>';
+                return;
+            }
+            
+            let html = '<div class="transaction-list">';
+            
+            for (let i = 0; i < transactions.length; i++) {
+                const transaction = transactions[i];
+                const icon = transaction.type === 'deposit' ? '↓' : '↑';
+                const sign = transaction.type === 'deposit' ? '+' : '-';
+                
+                html += `
+                    <div class="transaction-item">
+                        <div class="transaction-left">
+                            <div class="transaction-icon ${transaction.type}">
+                                ${icon}
+                            </div>
+                            <div class="transaction-details">
+                                <div class="type">${transaction.type}</div>
+                                <div class="timestamp">${transaction.timestamp}</div>
+                            </div>
+                        </div>
+                        <div class="transaction-right">
+                            <div class="transaction-amount ${transaction.type}">
+                                ${sign}$${transaction.amount.toFixed(2)}
+                            </div>
+                            <div class="transaction-balance">
+                                Balance: $${transaction.balance.toFixed(2)}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Initialize
+        updateBalanceDisplay();
+    </script>
+</body>
+</html>
